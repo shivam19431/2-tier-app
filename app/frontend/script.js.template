@@ -1,0 +1,51 @@
+const apiurl = `http://${BACKEND_IP}:3000`;
+document.getElementById('repairForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const deviceName = document.getElementById('deviceName').value;
+    const brandName = document.getElementById('brandName').value;
+    const problem = document.getElementById('problem').value;
+    
+    try {
+        const response = await fetch(`/repairs`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ deviceName, brandName, problem }),
+        });
+        
+        if (!response.ok) throw new Error('Failed to submit repair');
+        
+        document.getElementById('repairForm').reset();
+        loadRepairs();
+    } catch (error) {
+        alert(`Error: ${error.message}`);
+    }
+});
+
+async function loadRepairs() {
+    try {
+        const response = await fetch(`/repairs`);
+        const repairs = await response.json();
+        
+        const ticketsList = document.getElementById('ticketsList');
+        ticketsList.innerHTML = '';
+        
+        repairs.forEach(repair => {
+            const ticketDiv = document.createElement('div');
+            ticketDiv.className = 'ticket';
+            ticketDiv.innerHTML = `
+                <h3>Ticket #${repair.ticketNumber}</h3>
+                <p><strong>Device:</strong> ${repair.deviceName} (${repair.brandName})</p>
+                <p><strong>Problem:</strong> ${repair.problem}</p>
+                <p class="meta">Submitted on: ${new Date(repair.createdAt).toLocaleString()}</p>
+            `;
+            ticketsList.appendChild(ticketDiv);
+        });
+    } catch (error) {
+        console.error('Error loading repairs:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadRepairs);

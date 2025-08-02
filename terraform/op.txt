@@ -1,0 +1,4 @@
+application_access = "Application is running at http://ec2-51-21-245-167.eu-north-1.compute.amazonaws.com"
+backend_private_ip = "10.0.2.29"
+frontend_public_ip = "51.21.245.167"
+frontend_url = "http://51.21.245.167:8080"
